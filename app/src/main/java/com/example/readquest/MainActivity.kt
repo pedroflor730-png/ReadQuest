@@ -53,6 +53,50 @@ MaterialTheme {
                 text = "A jornada do conhecimento",
                 color = Color(0xFFE8D5B5)
             )
+          Spacer(modifier = Modifier.height(32.dp))
+
+Card(
+modifier = Modifier.fillMaxWidth(),
+colors = CardDefaults.cardColors(
+containerColor = Color(0xFF493323)
+)
+) {
+
+Column(
+    modifier = Modifier.padding(20.dp)
+) {
+
+    Text(
+        text = "⚔️ AVENTUREIRO",
+        color = Color(0xFFD6A84B),
+        style = MaterialTheme.typography.titleLarge
+    )
+
+    Spacer(modifier = Modifier.height(12.dp))
+
+    Text(
+        text = "Nível 1",
+        color = Color.White
+    )
+
+    Spacer(modifier = Modifier.height(8.dp))
+
+    Text(
+        text = "35 / 100 XP",
+        color = Color(0xFFE8D5B5)
+    )
+
+    Spacer(modifier = Modifier.height(8.dp))
+
+    LinearProgressIndicator(
+        progress = { 0.35f },
+        modifier = Modifier.fillMaxWidth(),
+        color = Color(0xFFD6A84B),
+        trackColor = Color(0xFF241810)
+    )
+}
+
+        }
 
         }
     }
