@@ -26,6 +26,21 @@ override fun onCreate(savedInstanceState: Bundle?) {
 @Composable
 fun ReadQuestApp() {
 
+// Dados do aventureiro
+val xpAtual = 35
+val xpNecessario = 100
+
+// Dados da missão diária
+val minutosLidos = 20
+val metaDiaria = 60
+
+// Cálculo dos progressos
+val progressoXP =
+    (xpAtual / xpNecessario.toFloat()).coerceIn(0f, 1f)
+
+val progressoDiario =
+    (minutosLidos / metaDiaria.toFloat()).coerceIn(0f, 1f)
+
 MaterialTheme {
 
     Surface(
@@ -41,6 +56,7 @@ MaterialTheme {
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
 
+            // Cabeçalho
             Text(
                 text = "READQUEST",
                 style = MaterialTheme.typography.headlineLarge,
@@ -53,51 +69,96 @@ MaterialTheme {
                 text = "A jornada do conhecimento",
                 color = Color(0xFFE8D5B5)
             )
-          Spacer(modifier = Modifier.height(32.dp))
 
-Card(
-modifier = Modifier.fillMaxWidth(),
-colors = CardDefaults.cardColors(
-containerColor = Color(0xFF493323)
-)
-) {
+            Spacer(modifier = Modifier.height(32.dp))
 
-Column(
-    modifier = Modifier.padding(20.dp)
-) {
+            // Painel do aventureiro
+            Card(
+                modifier = Modifier.fillMaxWidth(),
+                colors = CardDefaults.cardColors(
+                    containerColor = Color(0xFF493323)
+                )
+            ) {
 
-    Text(
-        text = "⚔️ AVENTUREIRO",
-        color = Color(0xFFD6A84B),
-        style = MaterialTheme.typography.titleLarge
-    )
+                Column(
+                    modifier = Modifier.padding(20.dp)
+                ) {
 
-    Spacer(modifier = Modifier.height(12.dp))
+                    Text(
+                        text = "⚔️ AVENTUREIRO",
+                        color = Color(0xFFD6A84B),
+                        style = MaterialTheme.typography.titleLarge
+                    )
 
-    Text(
-        text = "Nível 1",
-        color = Color.White
-    )
+                    Spacer(modifier = Modifier.height(12.dp))
 
-    Spacer(modifier = Modifier.height(8.dp))
+                    Text(
+                        text = "Nível 1",
+                        color = Color.White
+                    )
 
-    Text(
-        text = "35 / 100 XP",
-        color = Color(0xFFE8D5B5)
-    )
+                    Spacer(modifier = Modifier.height(8.dp))
 
-    Spacer(modifier = Modifier.height(8.dp))
+                    Text(
+                        text = "$xpAtual / $xpNecessario XP",
+                        color = Color(0xFFE8D5B5)
+                    )
 
-    LinearProgressIndicator(
-        progress = { 0.35f },
-        modifier = Modifier.fillMaxWidth(),
-        color = Color(0xFFD6A84B),
-        trackColor = Color(0xFF241810)
-    )
-}
+                    Spacer(modifier = Modifier.height(8.dp))
 
-        }
+                    LinearProgressIndicator(
+                        progress = { progressoXP },
+                        modifier = Modifier.fillMaxWidth(),
+                        color = Color(0xFFD6A84B),
+                        trackColor = Color(0xFF241810)
+                    )
+                }
+            }
 
+            Spacer(modifier = Modifier.height(20.dp))
+
+            // Painel da missão diária
+            Card(
+                modifier = Modifier.fillMaxWidth(),
+                colors = CardDefaults.cardColors(
+                    containerColor = Color(0xFF493323)
+                )
+            ) {
+
+                Column(
+                    modifier = Modifier.padding(20.dp)
+                ) {
+
+                    Text(
+                        text = "📜 MISSÃO DIÁRIA",
+                        color = Color(0xFFD6A84B),
+                        style = MaterialTheme.typography.titleLarge
+                    )
+
+                    Spacer(modifier = Modifier.height(12.dp))
+
+                    Text(
+                        text = "$minutosLidos / $metaDiaria minutos",
+                        color = Color.White
+                    )
+
+                    Spacer(modifier = Modifier.height(8.dp))
+
+                    LinearProgressIndicator(
+                        progress = { progressoDiario },
+                        modifier = Modifier.fillMaxWidth(),
+                        color = Color(0xFFD6A84B),
+                        trackColor = Color(0xFF241810)
+                    )
+
+                    Spacer(modifier = Modifier.height(8.dp))
+
+                    Text(
+                        text = "Continue sua jornada, aventureiro!",
+                        color = Color(0xFFE8D5B5)
+                    )
+                }
+            }
         }
     }
 }
