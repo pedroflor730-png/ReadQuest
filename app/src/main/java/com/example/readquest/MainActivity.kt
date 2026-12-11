@@ -1,15 +1,18 @@
-package com.example.readquest
+ package com.example.readquest
 
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
-import androidx.compose.runtime.Composable
+import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
+import kotlinx.coroutines.delay
 
 class MainActivity : ComponentActivity() {
 
@@ -34,12 +37,27 @@ val xpNecessario = 100
 val minutosLidos = 20
 val metaDiaria = 60
 
-// Cálculo dos progressos
+// Cronômetro
+var segundos by remember { mutableIntStateOf(0) }
+var emLeitura by remember { mutableStateOf(false) }
+
+// Cálculos
 val progressoXP =
     (xpAtual / xpNecessario.toFloat()).coerceIn(0f, 1f)
 
 val progressoDiario =
     (minutosLidos / metaDiaria.toFloat()).coerceIn(0f, 1f)
+
+val minutosCronometro = segundos / 60
+val segundosCronometro = segundos % 60
+
+// Atualização do cronômetro
+LaunchedEffect(emLeitura) {
+    while (emLeitura) {
+        delay(1000)
+        segundos++
+    }
+}
 
 MaterialTheme {
 
@@ -51,6 +69,7 @@ MaterialTheme {
         Column(
             modifier = Modifier
                 .fillMaxSize()
+                .verticalScroll(rememberScrollState())
                 .padding(24.dp),
 
             horizontalAlignment = Alignment.CenterHorizontally
@@ -117,7 +136,7 @@ MaterialTheme {
 
             Spacer(modifier = Modifier.height(20.dp))
 
-            // Painel da missão diária
+            // Missão diária
             Card(
                 modifier = Modifier.fillMaxWidth(),
                 colors = CardDefaults.cardColors(
@@ -155,6 +174,76 @@ MaterialTheme {
 
                     Text(
                         text = "Continue sua jornada, aventureiro!",
+                        color = Color(0xFFE8D5B5)
+                    )
+                }
+            }
+
+            Spacer(modifier = Modifier.height(20.dp))
+
+            // Cronômetro de leitura
+            Card(
+                modifier = Modifier.fillMaxWidth(),
+                colors = CardDefaults.cardColors(
+                    containerColor = Color(0xFF493323)
+                )
+            ) {
+
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(20.dp),
+
+                    horizontalAlignment = Alignment.CenterHorizontally
+                ) {
+
+                    Text(
+                        text = "⏳ SESSÃO DE LEITURA",
+                        color = Color(0xFFD6A84B),
+                        style = MaterialTheme.typography.titleLarge
+                    )
+
+                    Spacer(modifier = Modifier.height(20.dp))
+
+                    Text(
+                        text = String.format(
+                            "%02d:%02d",
+                            minutosCronometro,
+                            segundosCronometro
+                        ),
+                        color = Color.White,
+                        style = MaterialTheme.typography.displayMedium
+                    )
+
+                    Spacer(modifier = Modifier.height(20.dp))
+
+                    Button(
+                        onClick = {
+                            emLeitura = !emLeitura
+                        },
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = Color(0xFFD6A84B),
+                            contentColor = Color(0xFF241810)
+                        )
+                    ) {
+
+                        Text(
+                            text = if (emLeitura) {
+                                "Pausar leitura"
+                            } else {
+                                "Iniciar leitura"
+                            }
+                        )
+                    }
+
+                    Spacer(modifier = Modifier.height(8.dp))
+
+                    Text(
+                        text = if (emLeitura) {
+                            "Sua jornada está em andamento..."
+                        } else {
+                            "Pronto para continuar sua jornada?"
+                        },
                         color = Color(0xFFE8D5B5)
                     )
                 }
