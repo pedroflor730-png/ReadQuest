@@ -1,4 +1,4 @@
- package com.example.readquest
+package com.example.readquest
 
 import android.os.Bundle
 import androidx.activity.ComponentActivity
@@ -16,240 +16,269 @@ import kotlinx.coroutines.delay
 
 class MainActivity : ComponentActivity() {
 
-override fun onCreate(savedInstanceState: Bundle?) {
-    super.onCreate(savedInstanceState)
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
 
-    setContent {
-        ReadQuestApp()
+        setContent {
+            ReadQuestApp()
+        }
     }
-}
-
 }
 
 @Composable
 fun ReadQuestApp() {
 
-// Dados do aventureiro
-val xpAtual = 35
-val xpNecessario = 100
+    // Dados do aventureiro
+    var xpAtual by remember { mutableIntStateOf(35) }
+    val xpNecessario = 100
 
-// Dados da missão diária
-val minutosLidos = 20
-val metaDiaria = 60
+    // Missão diária
+    var minutosLidos by remember { mutableIntStateOf(20) }
+    val metaDiaria = 60
 
-// Cronômetro
-var segundos by remember { mutableIntStateOf(0) }
-var emLeitura by remember { mutableStateOf(false) }
-
-// Cálculos
-val progressoXP =
-    (xpAtual / xpNecessario.toFloat()).coerceIn(0f, 1f)
-
-val progressoDiario =
-    (minutosLidos / metaDiaria.toFloat()).coerceIn(0f, 1f)
-
-val minutosCronometro = segundos / 60
-val segundosCronometro = segundos % 60
-
-// Atualização do cronômetro
-LaunchedEffect(emLeitura) {
-    while (emLeitura) {
-        delay(1000)
-        segundos++
+    // Cronômetro
+    var segundosSessao by remember {
+        mutableIntStateOf(0)
     }
-}
 
-MaterialTheme {
+    // Segundos restantes de sessões anteriores
+    var segundosRestantes by remember {
+        mutableIntStateOf(0)
+    }
 
-    Surface(
-        modifier = Modifier.fillMaxSize(),
-        color = Color(0xFF241810)
-    ) {
+    var emLeitura by remember {
+        mutableStateOf(false)
+    }
 
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .verticalScroll(rememberScrollState())
-                .padding(24.dp),
+    // Cálculos
+    val progressoXP =
+        (xpAtual / xpNecessario.toFloat()).coerceIn(0f, 1f)
 
-            horizontalAlignment = Alignment.CenterHorizontally
+    val progressoDiario =
+        (minutosLidos / metaDiaria.toFloat()).coerceIn(0f, 1f)
+
+    val minutosCronometro = segundosSessao / 60
+    val segundosCronometro = segundosSessao % 60
+
+    // Funcionamento do cronômetro
+    LaunchedEffect(emLeitura) {
+
+        while (emLeitura) {
+            delay(1000)
+            segundosSessao++
+        }
+    }
+
+    MaterialTheme {
+
+        Surface(
+            modifier = Modifier.fillMaxSize(),
+            color = Color(0xFF241810)
         ) {
 
-            // Cabeçalho
-            Text(
-                text = "READQUEST",
-                style = MaterialTheme.typography.headlineLarge,
-                color = Color(0xFFD6A84B)
-            )
+            Column(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .verticalScroll(rememberScrollState())
+                    .padding(24.dp),
 
-            Spacer(modifier = Modifier.height(8.dp))
-
-            Text(
-                text = "A jornada do conhecimento",
-                color = Color(0xFFE8D5B5)
-            )
-
-            Spacer(modifier = Modifier.height(32.dp))
-
-            // Painel do aventureiro
-            Card(
-                modifier = Modifier.fillMaxWidth(),
-                colors = CardDefaults.cardColors(
-                    containerColor = Color(0xFF493323)
-                )
+                horizontalAlignment = Alignment.CenterHorizontally
             ) {
 
-                Column(
-                    modifier = Modifier.padding(20.dp)
-                ) {
-
-                    Text(
-                        text = "⚔️ AVENTUREIRO",
-                        color = Color(0xFFD6A84B),
-                        style = MaterialTheme.typography.titleLarge
-                    )
-
-                    Spacer(modifier = Modifier.height(12.dp))
-
-                    Text(
-                        text = "Nível 1",
-                        color = Color.White
-                    )
-
-                    Spacer(modifier = Modifier.height(8.dp))
-
-                    Text(
-                        text = "$xpAtual / $xpNecessario XP",
-                        color = Color(0xFFE8D5B5)
-                    )
-
-                    Spacer(modifier = Modifier.height(8.dp))
-
-                    LinearProgressIndicator(
-                        progress = { progressoXP },
-                        modifier = Modifier.fillMaxWidth(),
-                        color = Color(0xFFD6A84B),
-                        trackColor = Color(0xFF241810)
-                    )
-                }
-            }
-
-            Spacer(modifier = Modifier.height(20.dp))
-
-            // Missão diária
-            Card(
-                modifier = Modifier.fillMaxWidth(),
-                colors = CardDefaults.cardColors(
-                    containerColor = Color(0xFF493323)
+                // Cabeçalho
+                Text(
+                    text = "READQUEST",
+                    style = MaterialTheme.typography.headlineLarge,
+                    color = Color(0xFFD6A84B)
                 )
-            ) {
 
-                Column(
-                    modifier = Modifier.padding(20.dp)
-                ) {
+                Spacer(modifier = Modifier.height(8.dp))
 
-                    Text(
-                        text = "📜 MISSÃO DIÁRIA",
-                        color = Color(0xFFD6A84B),
-                        style = MaterialTheme.typography.titleLarge
-                    )
-
-                    Spacer(modifier = Modifier.height(12.dp))
-
-                    Text(
-                        text = "$minutosLidos / $metaDiaria minutos",
-                        color = Color.White
-                    )
-
-                    Spacer(modifier = Modifier.height(8.dp))
-
-                    LinearProgressIndicator(
-                        progress = { progressoDiario },
-                        modifier = Modifier.fillMaxWidth(),
-                        color = Color(0xFFD6A84B),
-                        trackColor = Color(0xFF241810)
-                    )
-
-                    Spacer(modifier = Modifier.height(8.dp))
-
-                    Text(
-                        text = "Continue sua jornada, aventureiro!",
-                        color = Color(0xFFE8D5B5)
-                    )
-                }
-            }
-
-            Spacer(modifier = Modifier.height(20.dp))
-
-            // Cronômetro de leitura
-            Card(
-                modifier = Modifier.fillMaxWidth(),
-                colors = CardDefaults.cardColors(
-                    containerColor = Color(0xFF493323)
+                Text(
+                    text = "A jornada do conhecimento",
+                    color = Color(0xFFE8D5B5)
                 )
-            ) {
 
-                Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(20.dp),
+                Spacer(modifier = Modifier.height(32.dp))
 
-                    horizontalAlignment = Alignment.CenterHorizontally
+                // Painel do aventureiro
+                Card(
+                    modifier = Modifier.fillMaxWidth(),
+                    colors = CardDefaults.cardColors(
+                        containerColor = Color(0xFF493323)
+                    )
                 ) {
 
-                    Text(
-                        text = "⏳ SESSÃO DE LEITURA",
-                        color = Color(0xFFD6A84B),
-                        style = MaterialTheme.typography.titleLarge
-                    )
-
-                    Spacer(modifier = Modifier.height(20.dp))
-
-                    Text(
-                        text = String.format(
-                            "%02d:%02d",
-                            minutosCronometro,
-                            segundosCronometro
-                        ),
-                        color = Color.White,
-                        style = MaterialTheme.typography.displayMedium
-                    )
-
-                    Spacer(modifier = Modifier.height(20.dp))
-
-                    Button(
-                        onClick = {
-                            emLeitura = !emLeitura
-                        },
-                        colors = ButtonDefaults.buttonColors(
-                            containerColor = Color(0xFFD6A84B),
-                            contentColor = Color(0xFF241810)
-                        )
+                    Column(
+                        modifier = Modifier.padding(20.dp)
                     ) {
 
                         Text(
-                            text = if (emLeitura) {
-                                "Pausar leitura"
-                            } else {
-                                "Iniciar leitura"
-                            }
+                            text = "⚔️ AVENTUREIRO",
+                            color = Color(0xFFD6A84B),
+                            style = MaterialTheme.typography.titleLarge
+                        )
+
+                        Spacer(modifier = Modifier.height(12.dp))
+
+                        Text(
+                            text = "Nível 1",
+                            color = Color.White
+                        )
+
+                        Spacer(modifier = Modifier.height(8.dp))
+
+                        Text(
+                            text = "$xpAtual / $xpNecessario XP",
+                            color = Color(0xFFE8D5B5)
+                        )
+
+                        Spacer(modifier = Modifier.height(8.dp))
+
+                        LinearProgressIndicator(
+                            progress = { progressoXP },
+                            modifier = Modifier.fillMaxWidth(),
+                            color = Color(0xFFD6A84B),
+                            trackColor = Color(0xFF241810)
                         )
                     }
+                }
 
-                    Spacer(modifier = Modifier.height(8.dp))
+                Spacer(modifier = Modifier.height(20.dp))
 
-                    Text(
-                        text = if (emLeitura) {
-                            "Sua jornada está em andamento..."
-                        } else {
-                            "Pronto para continuar sua jornada?"
-                        },
-                        color = Color(0xFFE8D5B5)
+                // Missão diária
+                Card(
+                    modifier = Modifier.fillMaxWidth(),
+                    colors = CardDefaults.cardColors(
+                        containerColor = Color(0xFF493323)
                     )
+                ) {
+
+                    Column(
+                        modifier = Modifier.padding(20.dp)
+                    ) {
+
+                        Text(
+                            text = "📜 MISSÃO DIÁRIA",
+                            color = Color(0xFFD6A84B),
+                            style = MaterialTheme.typography.titleLarge
+                        )
+
+                        Spacer(modifier = Modifier.height(12.dp))
+
+                        Text(
+                            text = "$minutosLidos / $metaDiaria minutos",
+                            color = Color.White
+                        )
+
+                        Spacer(modifier = Modifier.height(8.dp))
+
+                        LinearProgressIndicator(
+                            progress = { progressoDiario },
+                            modifier = Modifier.fillMaxWidth(),
+                            color = Color(0xFFD6A84B),
+                            trackColor = Color(0xFF241810)
+                        )
+                    }
+                }
+
+                Spacer(modifier = Modifier.height(20.dp))
+
+                // Cronômetro
+                Card(
+                    modifier = Modifier.fillMaxWidth(),
+                    colors = CardDefaults.cardColors(
+                        containerColor = Color(0xFF493323)
+                    )
+                ) {
+
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(20.dp),
+
+                        horizontalAlignment = Alignment.CenterHorizontally
+                    ) {
+
+                        Text(
+                            text = "⏳ SESSÃO DE LEITURA",
+                            color = Color(0xFFD6A84B),
+                            style = MaterialTheme.typography.titleLarge
+                        )
+
+                        Spacer(modifier = Modifier.height(20.dp))
+
+                        Text(
+                            text = "%02d:%02d".format(
+                                minutosCronometro,
+                                segundosCronometro
+                            ),
+                            color = Color.White,
+                            style = MaterialTheme.typography.displayMedium
+                        )
+
+                        Spacer(modifier = Modifier.height(20.dp))
+
+                        // Iniciar ou pausar
+                        Button(
+                            onClick = {
+                                emLeitura = !emLeitura
+                            },
+                            colors = ButtonDefaults.buttonColors(
+                                containerColor = Color(0xFFD6A84B),
+                                contentColor = Color(0xFF241810)
+                            )
+                        ) {
+
+                            Text(
+                                text = if (emLeitura) {
+                                    "Pausar leitura"
+                                } else {
+                                    "Iniciar leitura"
+                                }
+                            )
+                        }
+
+                        Spacer(modifier = Modifier.height(10.dp))
+
+                        // Finalizar sessão e receber XP
+                        Button(
+                            onClick = {
+
+                                val tempoTotal =
+                                    segundosSessao + segundosRestantes
+
+                                val xpGanho = tempoTotal / 60
+
+                                xpAtual += xpGanho
+                                minutosLidos += xpGanho
+
+                                segundosRestantes = tempoTotal % 60
+
+                                segundosSessao = 0
+                                emLeitura = false
+                            },
+                            enabled = segundosSessao > 0,
+                            colors = ButtonDefaults.buttonColors(
+                                containerColor = Color(0xFF79502E),
+                                contentColor = Color.White
+                            )
+                        ) {
+
+                            Text("Finalizar sessão")
+                        }
+
+                        Spacer(modifier = Modifier.height(12.dp))
+
+                        Text(
+                            text = "XP acumulado nesta sessão: ${
+                                (segundosSessao + segundosRestantes) / 60
+                            }",
+                            color = Color(0xFFE8D5B5)
+                        )
+                    }
                 }
             }
         }
     }
-}
-
 }
