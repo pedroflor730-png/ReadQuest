@@ -274,6 +274,15 @@ MaterialTheme {
                         style = MaterialTheme.typography.titleLarge
                     )
 
+                    TextButton(
+                            onClick = {
+                            novaMetaTexto = metaDiaria.toString()
+                            mostrarDialogoMeta = true
+                    }
+) {
+    Text("Alterar meta")
+}
+
                     Spacer(modifier = Modifier.height(12.dp))
 
                     Text(
