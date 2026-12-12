@@ -75,6 +75,14 @@ val xpAtual by preferencias.xp.collectAsState(initial = 35)
 
 val metaDiaria by preferencias.dailyGoal.collectAsState(initial = 60)
 
+var mostrarDialogoMeta by remember {
+    mutableStateOf(false)
+}
+
+var novaMetaTexto by remember {
+    mutableStateOf(metaDiaria.toString())
+}
+
 val minutosLidos by preferencias.dailyMinutes.collectAsState(
     initial = 0
 )
