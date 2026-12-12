@@ -28,6 +28,32 @@ override fun onCreate(savedInstanceState: Bundle?) {
 }
 
 }
+data class LevelProgress(
+    val nivel: Int,
+    val xpNoNivel: Int,
+    val xpNecessario: Int
+)
+
+fun calcularNivel(xpTotal: Int): LevelProgress {
+
+    var nivel = 1
+    var xpRestante = xpTotal
+    var requisito = 100
+
+    while (xpRestante >= requisito) {
+
+        xpRestante -= requisito
+        nivel++
+
+        requisito = requisito * 3 / 2
+    }
+
+    return LevelProgress(
+        nivel = nivel,
+        xpNoNivel = xpRestante,
+        xpNecessario = requisito
+    )
+}
 
 @Composable
 fun ReadQuestApp() {
@@ -51,7 +77,9 @@ val minutosLidos by preferencias.dailyMinutes.collectAsState(
 )
 
 // Dados do aventureiro
-val xpNecessario = 100
+val progressoNivel = calcularNivel(xpAtual)
+
+val xpNecessario = progressoNivel.xpNecessario
 
 // Cronômetro
 var segundosSessao by remember {
@@ -68,7 +96,8 @@ var emLeitura by remember {
 
 // Cálculos
 val progressoXP =
-    (xpAtual / xpNecessario.toFloat()).coerceIn(0f, 1f)
+    (progressoNivel.xpNoNivel / xpNecessario.toFloat())
+        .coerceIn(0f, 1f)
 
 val progressoDiario =
     (minutosLidos / metaDiaria.toFloat()).coerceIn(0f, 1f)
@@ -138,14 +167,18 @@ MaterialTheme {
                     Spacer(modifier = Modifier.height(12.dp))
 
                     Text(
-                        text = "Nível 1",
+                        text = "Nível ${progressoNivel.nivel}",
                         color = Color.White
                     )
 
                     Spacer(modifier = Modifier.height(8.dp))
 
                     Text(
-                        text = "$xpAtual / $xpNecessario XP",
+                        text = "${progressoNivel.xpNoNivel} / $xpNecessario XP",
+                        color = Color(0xFFE8D5B5)
+                    )
+                    Text(
+                        text = "XP total: $xpAtual",
                         color = Color(0xFFE8D5B5)
                     )
 
