@@ -81,6 +81,56 @@ var mostrarDialogoMeta by remember {
 
 var novaMetaTexto by remember {
     mutableStateOf(metaDiaria.toString())
+  
+  if (mostrarDialogoMeta) {
+
+    AlertDialog(
+        onDismissRequest = {
+            mostrarDialogoMeta = false
+        },
+        title = {
+            Text("Alterar meta diária")
+        },
+        text = {
+            OutlinedTextField(
+                value = novaMetaTexto,
+                onValueChange = {
+                    novaMetaTexto = it
+                },
+                label = {
+                    Text("Minutos de leitura")
+                },
+                singleLine = true
+            )
+        },
+        confirmButton = {
+            TextButton(
+                onClick = {
+                    val novaMeta = novaMetaTexto.toIntOrNull()
+
+                    if (novaMeta != null && novaMeta > 0) {
+                        scope.launch {
+                            preferencias.saveDailyGoal(novaMeta)
+                        }
+
+                        mostrarDialogoMeta = false
+                    }
+                }
+            ) {
+                Text("Salvar")
+            }
+        },
+        dismissButton = {
+            TextButton(
+                onClick = {
+                    mostrarDialogoMeta = false
+                }
+            ) {
+                Text("Cancelar")
+            }
+        }
+    )
+  }
 }
 
 val minutosLidos by preferencias.dailyMinutes.collectAsState(
