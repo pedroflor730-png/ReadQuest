@@ -16,9 +16,6 @@ import androidx.compose.ui.unit.dp
 import com.example.readquest.data.UserPreferences
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.TextButton
 
 class MainActivity : ComponentActivity() {
 
@@ -31,37 +28,35 @@ override fun onCreate(savedInstanceState: Bundle?) {
 }
 
 }
+
 data class LevelProgress(
-    val nivel: Int,
-    val xpNoNivel: Int,
-    val xpNecessario: Int
+val nivel: Int,
+val xpNoNivel: Int,
+val xpNecessario: Int
 )
 
 fun calcularNivel(xpTotal: Int): LevelProgress {
+var nivel = 1
+var xpRestante = xpTotal
+var requisito = 100
 
-    var nivel = 1
-    var xpRestante = xpTotal
-    var requisito = 100
+while (xpRestante >= requisito) {
+    xpRestante -= requisito
+    nivel++
+    requisito = requisito * 3 / 2
+}
 
-    while (xpRestante >= requisito) {
+return LevelProgress(
+    nivel = nivel,
+    xpNoNivel = xpRestante,
+    xpNecessario = requisito
+)
 
-        xpRestante -= requisito
-        nivel++
-
-        requisito = requisito * 3 / 2
-    }
-
-    return LevelProgress(
-        nivel = nivel,
-        xpNoNivel = xpRestante,
-        xpNecessario = requisito
-    )
 }
 
 @Composable
 fun ReadQuestApp() {
 
-// Conexão com o armazenamento
 val context = LocalContext.current
 
 val preferencias = remember {
@@ -70,76 +65,22 @@ val preferencias = remember {
 
 val scope = rememberCoroutineScope()
 
-// Recuperando dados salvos
+// Dados salvos
 val xpAtual by preferencias.xp.collectAsState(initial = 35)
-
 val metaDiaria by preferencias.dailyGoal.collectAsState(initial = 60)
+val minutosLidos by preferencias.dailyMinutes.collectAsState(initial = 0)
 
+// Estados da janela de edição
 var mostrarDialogoMeta by remember {
     mutableStateOf(false)
 }
 
 var novaMetaTexto by remember {
     mutableStateOf(metaDiaria.toString())
-  
-  if (mostrarDialogoMeta) {
-
-    AlertDialog(
-        onDismissRequest = {
-            mostrarDialogoMeta = false
-        },
-        title = {
-            Text("Alterar meta diária")
-        },
-        text = {
-            OutlinedTextField(
-                value = novaMetaTexto,
-                onValueChange = {
-                    novaMetaTexto = it
-                },
-                label = {
-                    Text("Minutos de leitura")
-                },
-                singleLine = true
-            )
-        },
-        confirmButton = {
-            TextButton(
-                onClick = {
-                    val novaMeta = novaMetaTexto.toIntOrNull()
-
-                    if (novaMeta != null && novaMeta > 0) {
-                        scope.launch {
-                            preferencias.saveDailyGoal(novaMeta)
-                        }
-
-                        mostrarDialogoMeta = false
-                    }
-                }
-            ) {
-                Text("Salvar")
-            }
-        },
-        dismissButton = {
-            TextButton(
-                onClick = {
-                    mostrarDialogoMeta = false
-                }
-            ) {
-                Text("Cancelar")
-            }
-        }
-    )
-  }
 }
 
-val minutosLidos by preferencias.dailyMinutes.collectAsState(
-    initial = 0
-)
-
-// Dados do aventureiro
+// Níveis
 val progressoNivel = calcularNivel(xpAtual)
-
 val xpNecessario = progressoNivel.xpNecessario
 
 // Cronômetro
@@ -161,14 +102,14 @@ val progressoXP =
         .coerceIn(0f, 1f)
 
 val progressoDiario =
-    (minutosLidos / metaDiaria.toFloat()).coerceIn(0f, 1f)
+    (minutosLidos / metaDiaria.toFloat())
+        .coerceIn(0f, 1f)
 
 val minutosCronometro = segundosSessao / 60
 val segundosCronometro = segundosSessao % 60
 
 // Funcionamento do cronômetro
 LaunchedEffect(emLeitura) {
-
     while (emLeitura) {
         delay(1000)
         segundosSessao++
@@ -187,7 +128,6 @@ MaterialTheme {
                 .fillMaxSize()
                 .verticalScroll(rememberScrollState())
                 .padding(24.dp),
-
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
 
@@ -238,6 +178,7 @@ MaterialTheme {
                         text = "${progressoNivel.xpNoNivel} / $xpNecessario XP",
                         color = Color(0xFFE8D5B5)
                     )
+
                     Text(
                         text = "XP total: $xpAtual",
                         color = Color(0xFFE8D5B5)
@@ -275,13 +216,13 @@ MaterialTheme {
                     )
 
                     TextButton(
-                            onClick = {
+                        onClick = {
                             novaMetaTexto = metaDiaria.toString()
                             mostrarDialogoMeta = true
+                        }
+                    ) {
+                        Text("Alterar meta")
                     }
-) {
-    Text("Alterar meta")
-}
 
                     Spacer(modifier = Modifier.height(12.dp))
 
@@ -315,7 +256,6 @@ MaterialTheme {
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(20.dp),
-
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
 
@@ -338,7 +278,6 @@ MaterialTheme {
 
                     Spacer(modifier = Modifier.height(20.dp))
 
-                    // Iniciar ou pausar
                     Button(
                         onClick = {
                             emLeitura = !emLeitura
@@ -360,7 +299,6 @@ MaterialTheme {
 
                     Spacer(modifier = Modifier.height(10.dp))
 
-                    // Finalizar sessão e salvar dados
                     Button(
                         onClick = {
 
@@ -368,18 +306,14 @@ MaterialTheme {
                                 segundosSessao + segundosRestantes
 
                             val xpGanho = tempoTotal / 60
-
                             val novoXp = xpAtual + xpGanho
 
                             scope.launch {
-
                                 preferencias.saveXp(novoXp)
-
                                 preferencias.addDailyMinutes(xpGanho)
                             }
 
                             segundosRestantes = tempoTotal % 60
-
                             segundosSessao = 0
                             emLeitura = false
                         },
@@ -389,7 +323,6 @@ MaterialTheme {
                             contentColor = Color.White
                         )
                     ) {
-
                         Text("Finalizar sessão")
                     }
 
@@ -405,6 +338,57 @@ MaterialTheme {
             }
         }
     }
+}
+
+// Janela de edição da meta
+if (mostrarDialogoMeta) {
+
+    AlertDialog(
+        onDismissRequest = {
+            mostrarDialogoMeta = false
+        },
+        title = {
+            Text("Alterar meta diária")
+        },
+        text = {
+            OutlinedTextField(
+                value = novaMetaTexto,
+                onValueChange = {
+                    novaMetaTexto = it
+                },
+                label = {
+                    Text("Minutos de leitura")
+                },
+                singleLine = true
+            )
+        },
+        confirmButton = {
+            TextButton(
+                onClick = {
+                    val novaMeta = novaMetaTexto.toIntOrNull()
+
+                    if (novaMeta != null && novaMeta > 0) {
+                        scope.launch {
+                            preferencias.saveDailyGoal(novaMeta)
+                        }
+
+                        mostrarDialogoMeta = false
+                    }
+                }
+            ) {
+                Text("Salvar")
+            }
+        },
+        dismissButton = {
+            TextButton(
+                onClick = {
+                    mostrarDialogoMeta = false
+                }
+            ) {
+                Text("Cancelar")
+            }
+        }
+    )
 }
 
 }
