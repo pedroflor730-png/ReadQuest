@@ -46,13 +46,12 @@ val xpAtual by preferencias.xp.collectAsState(initial = 35)
 
 val metaDiaria by preferencias.dailyGoal.collectAsState(initial = 60)
 
+val minutosLidos by preferencias.dailyMinutes.collectAsState(
+    initial = 0
+)
+
 // Dados do aventureiro
 val xpNecessario = 100
-
-// Missão diária
-var minutosLidos by remember {
-    mutableIntStateOf(20)
-}
 
 // Cronômetro
 var segundosSessao by remember {
@@ -258,7 +257,7 @@ MaterialTheme {
 
                     Spacer(modifier = Modifier.height(10.dp))
 
-                    // Finalizar sessão e salvar XP
+                    // Finalizar sessão e salvar dados
                     Button(
                         onClick = {
 
@@ -269,12 +268,12 @@ MaterialTheme {
 
                             val novoXp = xpAtual + xpGanho
 
-                            // Salvando o XP no DataStore
                             scope.launch {
-                                preferencias.saveXp(novoXp)
-                            }
 
-                            minutosLidos += xpGanho
+                                preferencias.saveXp(novoXp)
+
+                                preferencias.addDailyMinutes(xpGanho)
+                            }
 
                             segundosRestantes = tempoTotal % 60
 
